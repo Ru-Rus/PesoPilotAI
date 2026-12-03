@@ -9,6 +9,7 @@ ARG API_URL=http://backend:8000
 ENV API_URL=$API_URL
 RUN npm run build
 FROM node:22-bookworm-slim
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build --chown=node:node /app/.next/standalone ./
