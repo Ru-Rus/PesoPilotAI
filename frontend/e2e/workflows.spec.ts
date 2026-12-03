@@ -32,6 +32,7 @@ async function login(page: Page, index = 0) {
   await expect(page.getByText("Loading your workspace…")).not.toBeVisible();
 }
 test.describe.configure({ mode: "serial" });
+const currentMonthFirstDay = `${new Date().toISOString().slice(0, 7)}-01`;
 
 test("real login, account/transaction edits, imports, budgets, insights and exports", async ({
   page,
@@ -48,7 +49,7 @@ test("real login, account/transaction edits, imports, budgets, insights and expo
   await page
     .getByRole("combobox", { name: "Account", exact: true })
     .selectOption({ label: "Renamed wallet" });
-  await page.getByLabel("Date", { exact: true }).fill("2026-10-01");
+  await page.getByLabel("Date", { exact: true }).fill(currentMonthFirstDay);
   await page.getByLabel("Description").fill("Browser coffee");
   await page
     .getByRole("combobox", { name: "Category", exact: true })
@@ -70,7 +71,7 @@ test("real login, account/transaction edits, imports, budgets, insights and expo
       name: "synthetic.csv",
       mimeType: "text/csv",
       buffer: Buffer.from(
-        "date,description,category,kind,amount\n2026-10-01,CSV coffee,Other,expense,0.01\n",
+        `date,description,category,kind,amount\n${currentMonthFirstDay},CSV coffee,Other,expense,0.01\n`,
       ),
     });
   await page.getByRole("button", { name: "Preview import" }).click();
@@ -266,7 +267,7 @@ test("transfers preserve total balances and refunds reconcile expense totals", a
   await page
     .getByRole("combobox", { name: "Target account", exact: true })
     .selectOption({ label: "Second wallet" });
-  await page.getByLabel("Transfer date").fill("2026-10-01");
+  await page.getByLabel("Transfer date").fill(currentMonthFirstDay);
   await page.getByLabel("Transfer amount (PHP)").fill("0.01");
   await page.getByRole("button", { name: "Record transfer" }).click();
   await expect(page.getByText("Transfer recorded.")).toBeVisible();
@@ -278,7 +279,7 @@ test("transfers preserve total balances and refunds reconcile expense totals", a
   await page
     .getByRole("combobox", { name: "Original expense", exact: true })
     .selectOption(expense!);
-  await page.getByLabel("Refund date").fill("2026-10-01");
+  await page.getByLabel("Refund date").fill(currentMonthFirstDay);
   await page.getByLabel("Refund amount (PHP)").fill("0.01");
   await page.getByRole("button", { name: "Record refund" }).click();
   await expect(page.getByText("Refund recorded.")).toBeVisible();

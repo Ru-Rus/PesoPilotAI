@@ -8,4 +8,4 @@ python-multipart==0.0.31
 pytest==9.0.3
 httpx==0.28.1
 alembic==1.15.2
-Authlib==1.6.12
+Authlib==1.9.11
