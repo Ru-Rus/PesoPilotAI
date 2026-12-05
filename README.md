@@ -1,6 +1,42 @@
 # PesoPilot AI
 
-PHP personal finance app with separate `frontend` (Next.js + TypeScript) and `backend` (FastAPI + SQLAlchemy + SQL Server) folders. `MD` contains the roadmap and implementation history.
+[![Development checks](https://github.com/Ru-Rus/PesoPilotAI/actions/workflows/checks.yml/badge.svg)](https://github.com/Ru-Rus/PesoPilotAI/actions/workflows/checks.yml)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLAlchemy-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js 16](https://img.shields.io/badge/Frontend-Next.js%20%2B%20TypeScript-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/en-us/sql-server)
+[![Keycloak OIDC](https://img.shields.io/badge/Auth-Keycloak%20OIDC%20%2B%20PKCE-D97706?style=flat-square&logo=keycloak&logoColor=white)](https://www.keycloak.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](./LICENSE)
+[![Case Study](https://img.shields.io/badge/Portfolio-Case%20Study-4F46E5?style=flat-square&logo=googlechrome&logoColor=white)](https://portfolio-2026-pi-green.vercel.app/projects/pesopilot-ai)
+
+PHP personal finance platform with separate `frontend` (Next.js + TypeScript) and `backend` (FastAPI + SQLAlchemy + SQL Server) folders, built around exact integer centavo accounting and defense-in-depth authentication. `MD` contains the roadmap and implementation history.
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser (HTTPS :3010)"]
+  FE["Next.js Frontend\n(/api Proxy + CSRF)"]
+  KC["Keycloak OIDC\n(Auth Code + PKCE S256)"]
+  API["FastAPI Backend\n(Integer Centavo Ledger + AI)"]
+  DB[("SQL Server\n(Opaque Sessions + Finance Data)")]
+
+  Browser <--> FE
+  Browser <-->|OIDC Login & MFA| KC
+  FE -->|__Host-pesopilot Cookie + X-CSRF-Token| API
+  API <-->|Token Exchange & Revocation| KC
+  API <--> DB
+```
+
+## Security, Privacy & Quality Highlights
+
+- **Zero floating-point drift:** All monetary amounts use exact integer centavo arithmetic with database-level check constraints.
+- **Hardened session architecture:** Opaque SQL Server sessions stored as token hashes in `__Host-pesopilot` cookies (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`) — zero tokens in `localStorage`.
+- **Defense in depth:** Keycloak OIDC Authorization Code + PKCE (`S256`), `state`/`nonce` validation, CSRF token + exact `Origin` checks, and SQL Server–backed shared rate limiting.
+- **Automated CI verification:** GitHub Actions runs `mypy`, `pyflakes`, `bandit`, `pytest` (85%+ coverage gate), `pip_audit`, ESLint, Vitest, `npm audit`, Trivy container scans, and full Playwright E2E workflows against real SQL Server & Keycloak.
+
+## Status & Roadmap
+
+Actively maintained with passing end-to-end CI across backend, frontend, containers, and browser workflows. See [current development status](MD/Engineering_Status.md) for the full milestone tracker and roadmap.
 
 ## Implemented
 
